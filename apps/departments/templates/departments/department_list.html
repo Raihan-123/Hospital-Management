@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Our Departments</h1>
+    <div class="card-grid">
+        {% for dept in departments %}
+        <div class="info-card">
+            <h3>{{ dept.icon }} {{ dept.name }}</h3>
+            <p>{{ dept.description|default:"Comprehensive care from experienced specialists." }}</p>
+            <p class="muted">{{ dept.doctor_count }} doctor(s) available</p>
+            <a href="{% url 'departments:detail' dept.pk %}" class="btn btn-secondary">View Doctors</a>
+        </div>
+        {% empty %}
+        <p>No departments have been added yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

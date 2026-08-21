@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Welcome, Dr. {{ user.last_name|default:user.username }}</h1>
+    <p class="muted">You have {{ upcoming_count }} upcoming appointment(s).</p>
+
+    <h2>Today's Appointments</h2>
+    <table class="data-table">
+        <thead><tr><th>Time</th><th>Patient</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for a in todays_appointments %}
+            <tr>
+                <td>{{ a.time }}</td>
+                <td>{{ a.patient.full_name }}</td>
+                <td><span class="badge">{{ a.get_status_display }}</span></td>
+                <td><a href="{% url 'appointments:update_status' a.pk %}">Update</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4">No appointments today.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'appointments:doctor_appointments' %}" class="btn btn-secondary">View Full Queue</a>
+</div>
+{% endblock %}

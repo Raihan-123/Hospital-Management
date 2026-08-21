@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Find a Doctor{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Find a Doctor</h1>
+    <form method="get" class="search-bar">
+        {{ form.q }}
+        <input type="text" name="specialization" placeholder="Specialization" value="{{ request.GET.specialization }}">
+        <label><input type="checkbox" name="available_today" {% if request.GET.available_today %}checked{% endif %}> Available today</label>
+        <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+
+    <div class="card-grid">
+        {% for doctor in doctors %}
+        <div class="info-card">
+            <h3>Dr. {{ doctor.full_name }}</h3>
+            <p class="muted">{{ doctor.specialization }}{% if doctor.department %} · {{ doctor.department.name }}{% endif %}</p>
+            <p>Experience: {{ doctor.experience }} years</p>
+            <p>Consultation: ₹{{ doctor.consultation_fee }}</p>
+            {% if doctor.available_today %}<span class="badge badge-success">Available Today</span>{% endif %}
+            <div class="card-actions">
+                <a href="{% url 'doctors:detail' doctor.pk %}" class="btn btn-secondary">View Profile</a>
+                <a href="{% url 'appointments:book' doctor.pk %}" class="btn btn-primary">Book Appointment</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No doctors match your search.</p>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

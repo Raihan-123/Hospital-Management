@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ department.name }}{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>{{ department.icon }} {{ department.name }}</h1>
+    <p>{{ department.description }}</p>
+
+    <h2>Doctors in this Department</h2>
+    <div class="card-grid">
+        {% for doctor in department.doctors.all %}
+            {% if doctor.is_available %}
+            <div class="info-card">
+                <h3>Dr. {{ doctor.full_name }}</h3>
+                <p class="muted">{{ doctor.specialization }}</p>
+                <p>Experience: {{ doctor.experience }} years</p>
+                <p>Consultation: ₹{{ doctor.consultation_fee }}</p>
+                <a href="{% url 'doctors:detail' doctor.pk %}" class="btn btn-secondary">View Profile</a>
+            </div>
+            {% endif %}
+        {% empty %}
+        <p>No doctors currently listed in this department.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

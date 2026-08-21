@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Appointments{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>My Appointments</h1>
+
+    <h2>Upcoming</h2>
+    <table class="data-table">
+        <thead><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for a in upcoming %}
+            <tr>
+                <td>Dr. {{ a.doctor.full_name }}</td>
+                <td>{{ a.date }}</td>
+                <td>{{ a.time }}</td>
+                <td><span class="badge">{{ a.get_status_display }}</span></td>
+                <td>
+                    <a href="{% url 'appointments:detail' a.pk %}">View</a> ·
+                    <a href="{% url 'appointments:cancel' a.pk %}">Cancel</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">No upcoming appointments.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Past</h2>
+    <table class="data-table">
+        <thead><tr><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for a in past %}
+            <tr>
+                <td>Dr. {{ a.doctor.full_name }}</td>
+                <td>{{ a.date }}</td>
+                <td>{{ a.time }}</td>
+                <td><span class="badge">{{ a.get_status_display }}</span></td>
+                <td><a href="{% url 'appointments:detail' a.pk %}">View</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">No past appointments.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

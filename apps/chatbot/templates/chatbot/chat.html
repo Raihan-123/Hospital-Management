@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}AI Health Assistant{% endblock %}
+{% block content %}
+<div class="container chat-page">
+    <h1>AI Health Assistant</h1>
+    <p class="muted">Describe your symptoms or ask about hospital services. This assistant does not provide a medical diagnosis.</p>
+
+    <div id="chat-window" class="chat-window"></div>
+    <div id="chat-options" class="chat-options"></div>
+
+    <form id="chat-form" class="chat-input-row">
+        {% csrf_token %}
+        <input type="text" id="chat-input" placeholder="e.g. I have chest pain and difficulty breathing" autocomplete="off" required>
+        <button type="submit" class="btn btn-primary">Send</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.chat-window { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    min-height: 300px; max-height: 480px; overflow-y: auto; padding: 16px; margin-bottom: 10px; }
+.chat-bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; margin-bottom: 10px; white-space: pre-line; }
+.chat-bubble.patient { background: var(--primary); color: #fff; margin-left: auto; }
+.chat-bubble.ai { background: #f1f5f4; color: var(--text); }
+.chat-bubble.emergency { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input-row input { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.doctor-suggestion { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; margin-top: 8px; }
+.chat-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chat-option-btn {
+    background: #fff; border: 1px solid var(--primary); color: var(--primary);
+    border-radius: 999px; padding: 8px 16px; font-size: 0.9rem; cursor: pointer;
+}
+.chat-option-btn:hover { background: var(--primary); color: #fff; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("chat-input");
+    const windowEl = document.getElementById("chat-window");
+    const optionsEl = document.getElementById("chat-options");
+    let sessionId = null;
+
+    function addBubble(text, cls) {
+        const el = document.createElement("div");
+        el.className = "chat-bubble " + cls;
+        el.textContent = text;
+        windowEl.appendChild(el);
+        windowEl.scrollTop = windowEl.scrollHeight;
+    }
+
+    function addDoctorCards(doctors) {
+        doctors.forEach((doc) => {
+            const card = document.createElement("div");
+            card.className = "doctor-suggestion";
+            card.innerHTML = `<strong>Dr. ${doc.name}</strong> — ${doc.specialization}<br>
+                Consultation: ₹${doc.fee}<br>
+                ${doc.available_today ? "Available today: " + doc.slots_today.join(", ") : "Not available today"}<br>
+                <a href="/doctors/${doc.id}/">View Doctor</a>`;
+            windowEl.appendChild(card);
+        });
+        windowEl.scrollTop = windowEl.scrollHeight;
+    }
+
+    function renderOptions(options) {
+        optionsEl.innerHTML = "";
+        options.forEach((label) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chat-option-btn";
+            btn.textContent = label;
+            btn.addEventListener("click", () => sendMessage(label));
+            optionsEl.appendChild(btn);
+        });
+    }
+
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    async function sendMessage(message) {
+        if (!message) return;
+        optionsEl.innerHTML = ""; // clear old buttons once one is chosen / a new message is typed
+        addBubble(message, "patient");
+
+        try {
+            const res = await fetch("/api/chatbot/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken"),
+                },
+                body: JSON.stringify({ message, session_id: sessionId }),
+            });
+            const data = await res.json();
+            sessionId = data.session_id;
+            addBubble(data.reply, data.emergency ? "emergency" : "ai");
+            if (data.doctors && data.doctors.length) addDoctorCards(data.doctors);
+            if (data.options && data.options.length) renderOptions(data.options);
+        } catch (err) {
+            addBubble("Sorry, something went wrong. Please try again or browse doctors directly.", "ai");
+        }
+    }
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const message = input.value.trim();
+        if (!message) return;
+        input.value = "";
+        sendMessage(message);
+    });
+
+    // Kick off with a greeting so the flow feels the same as a real assistant.
+    addBubble("Hi, I'm your AI Health Assistant. How can I help you today?", "ai");
+})();
+</script>
+{% endblock %}

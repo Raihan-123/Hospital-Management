@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Update Appointment{% endblock %}
+{% block content %}
+<div class="container auth-form">
+    <h1>Update Appointment</h1>
+    <p>{{ appointment.patient.full_name }} — {{ appointment.date }} at {{ appointment.time }}</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-block">Save</button>
+    </form>
+</div>
+{% endblock %}

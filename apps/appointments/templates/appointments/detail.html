@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Appointment Details{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Appointment Details</h1>
+    <p><strong>Doctor:</strong> Dr. {{ appointment.doctor.full_name }} ({{ appointment.doctor.specialization }})</p>
+    <p><strong>Patient:</strong> {{ appointment.patient.full_name }}</p>
+    <p><strong>Date:</strong> {{ appointment.date }} at {{ appointment.time }}</p>
+    <p><strong>Reason:</strong> {{ appointment.reason|default:"—" }}</p>
+    <p><strong>Status:</strong> <span class="badge">{{ appointment.get_status_display }}</span></p>
+    {% if appointment.notes %}<p><strong>Doctor's Notes:</strong> {{ appointment.notes }}</p>{% endif %}
+</div>
+{% endblock %}

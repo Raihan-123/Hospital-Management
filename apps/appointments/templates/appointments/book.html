@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment{% endblock %}
+{% block content %}
+<div class="container auth-form">
+    <h1>Book with Dr. {{ doctor.full_name }}</h1>
+    <p class="muted">{{ doctor.specialization }} · ₹{{ doctor.consultation_fee }}</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        <button type="submit" class="btn btn-primary btn-block">Request Appointment</button>
+    </form>
+</div>
+{% endblock %}

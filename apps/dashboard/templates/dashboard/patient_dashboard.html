@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+
+    <div class="card-grid">
+        <div class="info-card">
+            <h3>Upcoming Appointment</h3>
+            {% if upcoming_appointment %}
+                <p>Dr. {{ upcoming_appointment.doctor.full_name }}</p>
+                <p class="muted">{{ upcoming_appointment.doctor.specialization }}</p>
+                <p>{{ upcoming_appointment.date }} · {{ upcoming_appointment.time }}</p>
+            {% else %}
+                <p>No upcoming appointments.</p>
+                <a href="{% url 'doctors:index' %}" class="btn btn-secondary">Find a Doctor</a>
+            {% endif %}
+        </div>
+
+        <div class="info-card">
+            <h3>Quick Actions</h3>
+            <div class="card-actions vertical">
+                <a href="{% url 'doctors:index' %}" class="btn btn-secondary">Find Doctor</a>
+                <a href="{% url 'appointments:my_appointments' %}" class="btn btn-secondary">My Appointments</a>
+                <a href="{% url 'patients:profile' %}" class="btn btn-secondary">My Profile</a>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>AI Health Assistant</h3>
+            <p>Describe your symptoms or ask about hospital services.</p>
+            <a href="{% url 'chatbot:index' %}" class="btn btn-primary">Open AI Chatbot</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

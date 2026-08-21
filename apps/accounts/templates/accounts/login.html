@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Login — CarePlus Hospital{% endblock %}
+{% block content %}
+<div class="container auth-form">
+    <h1>Login</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+    </form>
+    <p>New here? <a href="{% url 'accounts:register' %}">Create a patient account</a>.</p>
+</div>
+{% endblock %}

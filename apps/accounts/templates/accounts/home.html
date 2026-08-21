@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Welcome — CarePlus Hospital{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <h1>Quality Healthcare, Made Simple</h1>
+        <p>Book appointments with trusted specialists, manage your medical history,
+           and get instant guidance from our AI Health Assistant — all in one place.</p>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Get Started</a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-lg">Login</a>
+        {% else %}
+            <a href="{% url 'dashboard:redirect' %}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="feature-grid container">
+    <div class="feature-card">
+        <h3>Find the Right Doctor</h3>
+        <p>Search by specialization, department, or availability across all our departments.</p>
+    </div>
+    <div class="feature-card">
+        <h3>Book Instantly</h3>
+        <p>See real-time doctor availability and book an appointment in a few clicks.</p>
+    </div>
+    <div class="feature-card">
+        <h3>AI Health Assistant</h3>
+        <p>Describe your symptoms in plain language and get pointed to the right specialist.
+           This is not a substitute for professional medical advice.</p>
+    </div>
+</section>
+{% endblock %}

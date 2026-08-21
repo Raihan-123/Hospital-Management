@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My Appointment Queue{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Appointment Queue</h1>
+    <table class="data-table">
+        <thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for a in appointments %}
+            <tr>
+                <td>{{ a.patient.full_name }}</td>
+                <td>{{ a.date }}</td>
+                <td>{{ a.time }}</td>
+                <td>{{ a.reason|default:"—" }}</td>
+                <td><span class="badge">{{ a.get_status_display }}</span></td>
+                <td><a href="{% url 'appointments:update_status' a.pk %}">Update</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">No appointments yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

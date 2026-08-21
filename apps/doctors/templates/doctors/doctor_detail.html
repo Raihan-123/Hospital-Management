@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dr. {{ doctor.full_name }}{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Dr. {{ doctor.full_name }}</h1>
+    <p class="muted">{{ doctor.specialization }}{% if doctor.department %} · {{ doctor.department.name }}{% endif %}</p>
+    <p>{{ doctor.bio|default:"" }}</p>
+    <p><strong>Qualification:</strong> {{ doctor.qualification|default:"—" }}</p>
+    <p><strong>Experience:</strong> {{ doctor.experience }} years</p>
+    <p><strong>Consultation Fee:</strong> ₹{{ doctor.consultation_fee }}</p>
+
+    <h2>Weekly Availability</h2>
+    <table class="data-table">
+        <thead><tr><th>Day</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for slot in doctor.availability_slots.all %}
+            <tr>
+                <td>{{ slot.day }}</td>
+                <td>{{ slot.start_time }} – {{ slot.end_time }}</td>
+                <td>{% if slot.is_available %}Available{% else %}Unavailable{% endif %}</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="3">No availability information yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{% url 'appointments:book' doctor.pk %}" class="btn btn-primary btn-lg">Book Appointment</a>
+</div>
+{% endblock %}

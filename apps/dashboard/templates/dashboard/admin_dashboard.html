@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Admin Dashboard</h1>
+    <div class="card-grid">
+        <div class="info-card"><h3>{{ stats.total_patients }}</h3><p>Total Patients</p></div>
+        <div class="info-card"><h3>{{ stats.total_doctors }}</h3><p>Total Doctors</p></div>
+        <div class="info-card"><h3>{{ stats.total_appointments }}</h3><p>Total Appointments</p></div>
+        <div class="info-card"><h3>{{ stats.todays_appointments }}</h3><p>Today's Appointments</p></div>
+        <div class="info-card"><h3>{{ stats.pending_appointments }}</h3><p>Pending Appointments</p></div>
+        <div class="info-card"><h3>{{ stats.completed_appointments }}</h3><p>Completed Appointments</p></div>
+    </div>
+    <a href="/admin/" class="btn btn-primary">Open Full Django Admin</a>
+</div>
+{% endblock %}
